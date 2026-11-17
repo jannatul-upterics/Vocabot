@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Vocabot | Request an AI Voice Demo')
-@section('description', 'Get in touch with the Vocabot team to request a personalized demo, discuss pricing, or explore custom AI voice automation for your business.')
+@section('title', !empty($page->meta_title) ? $page->meta_title : (!empty($pageTitle) && $pageTitle !== 'Contact' ? $pageTitle : 'Contact Vocabot | Request an AI Voice Demo'))
+@section('description', !empty($page->meta_description) ? $page->meta_description : (!empty($metaDescription) ? $metaDescription : 'Get in touch with the Vocabot team to request a personalized demo, discuss pricing, or explore custom AI voice automation for your business.'))
 
 @section('schema')
 <script type="application/ld+json">

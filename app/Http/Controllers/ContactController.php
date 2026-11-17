@@ -55,6 +55,7 @@ class ContactController extends Controller
                     'name' => $fullName,
                     'email' => $email,
                     'phone' => $phone,
+                    'company' => ! empty($validated['company']) ? trim($validated['company']) : null,
                     'subject' => $subject,
                     'message' => $message,
                 ]);

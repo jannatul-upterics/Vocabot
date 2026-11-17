@@ -91,7 +91,7 @@
 
   @yield('schema')
   @yield('styles')
-  <link rel="stylesheet" href="{{ asset('css/footer.css') }}?v={{ filemtime(public_path('css/footer.css')) }}">
+  <link rel="stylesheet" href="{{ asset('css/footer.css') }}?v={{ file_exists(public_path('css/footer.css')) ? filemtime(public_path('css/footer.css')) : '1.0' }}">
 
   <!-- Theme Settings Managed by CodeBaseHub -->
   <style id="codebasehub-theme-settings">

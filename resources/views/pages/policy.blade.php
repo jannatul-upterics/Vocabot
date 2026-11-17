@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Policies & Terms | Vocabot Privacy, Cookies & Security')
-@section('description', 'Review Vocabot policies regarding data privacy, terms of service, cookie usage, data security, and responsible AI voice technology.')
+@section('title', !empty($page->meta_title) ? $page->meta_title : (!empty($pageTitle) && $pageTitle !== 'Privacy Policy' ? $pageTitle : 'Policies & Terms | Vocabot Privacy, Cookies & Security'))
+@section('description', !empty($page->meta_description) ? $page->meta_description : (!empty($metaDescription) ? $metaDescription : 'Review Vocabot policies regarding data privacy, terms of service, cookie usage, data security, and responsible AI voice technology.'))
 
 @section('schema')
 <script type="application/ld+json">

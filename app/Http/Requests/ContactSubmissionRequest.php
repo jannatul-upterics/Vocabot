@@ -50,6 +50,11 @@ class ContactSubmissionRequest extends FormRequest
         $rawMessage = $this->input('message')
             ?? $this->input('Message');
 
+        $rawCompany = $this->input('company')
+            ?? $this->input('Company')
+            ?? $this->input('Company Name')
+            ?? $this->input('company_name');
+
         if ($rawPhone && strtolower(trim((string) $rawPhone)) === 'not provided') {
             $rawPhone = null;
         }
@@ -70,6 +75,9 @@ class ContactSubmissionRequest extends FormRequest
         }
         if ($rawName !== null) {
             $merge['name'] = trim((string) $rawName);
+        }
+        if ($rawCompany !== null) {
+            $merge['company'] = trim((string) $rawCompany);
         }
         if ($rawInterest !== null) {
             $merge['interest'] = trim((string) $rawInterest);
@@ -95,6 +103,7 @@ class ContactSubmissionRequest extends FormRequest
             'firstName' => ['nullable', 'string', 'max:120', 'required_without:name'],
             'lastName' => ['nullable', 'string', 'max:120'],
             'name' => ['nullable', 'string', 'max:255', 'required_without:firstName'],
+            'company' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'interest' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50', 'regex:/^(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}$/'],

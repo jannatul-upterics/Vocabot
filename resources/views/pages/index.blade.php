@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Vocabot | 24/7 AI Voice Receptionist for Inbound Calls & Bookings')
-@section('description', 'Vocabot is an AI voice receptionist that answers business phone calls 24/7, handles reservations and bookings, answers guest FAQs, and transfers complex calls.')
+@section('title', !empty($page->meta_title) ? $page->meta_title : (!empty($pageTitle) && $pageTitle !== 'Home' ? $pageTitle : 'Vocabot | 24/7 AI Voice Receptionist for Inbound Calls & Bookings'))
+@section('description', !empty($page->meta_description) ? $page->meta_description : (!empty($metaDescription) ? $metaDescription : 'Vocabot is an AI voice receptionist that answers business phone calls 24/7, handles reservations and bookings, answers guest FAQs, and transfers complex calls.'))
 
 @section('schema')
 <script type="application/ld+json">

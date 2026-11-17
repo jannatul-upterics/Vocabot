@@ -1,47 +1,47 @@
 <?php
 
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PageController;
+use App\Models\Page;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Vocabot Web Routes (Clean URLs without .html)
+| Vocabot Web Routes (Dynamic database-driven & clean URLs)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('pages.index');
-});
+// Homepage (dynamically loaded from database)
+Route::get('/', [PageController::class, 'renderPage'])->name('home');
 
+// Permanent Redirects
 Route::permanentRedirect('/vocabot', '/');
-
-Route::get('/product', function () {
-    return view('pages.product');
-});
-
-Route::get('/how-it-works', function () {
-    return view('pages.how-it-works');
-});
-
-Route::get('/solutions', function () {
-    return view('pages.solutions');
-});
-
 Route::permanentRedirect('/sectors', '/solutions');
+Route::permanentRedirect('/policies', '/policy');
+Route::permanentRedirect('/privacy-policy', '/policy');
 
-Route::get('/integrations', function () {
-    return view('pages.integrations');
-});
-
-use App\Http\Controllers\ContactController;
-
-Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+// Contact Form submission
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
-Route::get('/policy', function () {
-    return view('pages.policy');
-});
+// Contact Page (dynamically loaded from CodeBaseHub)
+Route::get('/contact', function (Request $request) {
+    return app(PageController::class)->renderPage($request, 'contact');
+})->name('contact');
 
-Route::permanentRedirect('/policies', '/policy');
+/*
+|--------------------------------------------------------------------------
+| Vocabot Page Management & Two-Way Sync API Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('api')->group(function () {
+    Route::get('/pages', [PageController::class, 'apiIndex'])->name('api.pages.index');
+    Route::post('/pages', [PageController::class, 'apiStore'])->name('api.pages.store');
+    Route::get('/pages/{idOrSlug}', [PageController::class, 'apiShow'])->name('api.pages.show');
+    Route::put('/pages/{idOrSlug}', [PageController::class, 'apiUpdate'])->name('api.pages.update');
+    Route::delete('/pages/{idOrSlug}', [PageController::class, 'apiDestroy'])->name('api.pages.destroy');
+    Route::post('/sync/page', [PageController::class, 'apiSync'])->name('api.sync.page');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -68,3 +68,12 @@ Route::get('/storage/{path}', function (string $path) {
 
     abort(404);
 })->where('path', '.*');
+
+/*
+|--------------------------------------------------------------------------
+| Dynamic Pages Catch-all (Serves existing static & newly created dynamic pages)
+|--------------------------------------------------------------------------
+*/
+Route::get('/{slug}', [PageController::class, 'renderPage'])
+    ->where('slug', '[a-zA-Z0-9_\-]+')
+    ->name('page.show');

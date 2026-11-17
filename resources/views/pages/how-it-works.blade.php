@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'How Vocabot Works | AI Voice Receptionist Workflow')
-@section('description', 'Discover how Vocabot processes inbound calls: from speech recognition and intent understanding to automated table bookings and live staff escalation.')
+@section('title', !empty($page->meta_title) ? $page->meta_title : (!empty($pageTitle) && $pageTitle !== 'How It Works' ? $pageTitle : 'How Vocabot Works | AI Voice Receptionist Workflow'))
+@section('description', !empty($page->meta_description) ? $page->meta_description : (!empty($metaDescription) ? $metaDescription : 'Discover how Vocabot processes inbound calls: from speech recognition and intent understanding to automated table bookings and live staff escalation.'))
 
 @section('schema')
 <script type="application/ld+json">

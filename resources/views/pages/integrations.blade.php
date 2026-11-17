@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Vocabot Integrations | Connect Phone Lines, CRMs & Calendars')
-@section('description', 'Connect Vocabot AI voice receptionist with your CRM, calendar, booking platform, and communication tools for seamless customer workflows.')
+@section('title', !empty($page->meta_title) ? $page->meta_title : (!empty($pageTitle) && $pageTitle !== 'Integrations' ? $pageTitle : 'Vocabot Integrations | Connect Phone Lines, CRMs & Calendars'))
+@section('description', !empty($page->meta_description) ? $page->meta_description : (!empty($metaDescription) ? $metaDescription : 'Connect Vocabot AI voice receptionist with your CRM, calendar, booking platform, and communication tools for seamless customer workflows.'))
 
 @section('schema')
 <script type="application/ld+json">
