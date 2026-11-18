@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Page;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class PageSyncService
@@ -83,9 +84,13 @@ class PageSyncService
                     }
 
                     if ($centralPage) {
-                        $cbhDb->table('page_sections')->where('page_id', $centralPage->id)->delete();
-                        $cbhDb->table('metadata')->where('page_id', $centralPage->id)->delete();
-                        $cbhDb->table('pages')->where('id', $centralPage->id)->delete();
+                        if (Schema::connection('codebasehub')->hasColumn('pages', 'deleted_at')) {
+                            $cbhDb->table('pages')->where('id', $centralPage->id)->update(['deleted_at' => now()]);
+                        } else {
+                            $cbhDb->table('page_sections')->where('page_id', $centralPage->id)->delete();
+                            $cbhDb->table('metadata')->where('page_id', $centralPage->id)->delete();
+                            $cbhDb->table('pages')->where('id', $centralPage->id)->delete();
+                        }
                     }
 
                     return true;
@@ -297,11 +302,25 @@ class PageSyncService
                     return $result;
                 }
 
-                $centralPages = $cbhDb->table('pages')
-                    ->where('website_id', $website->id)
-                    ->get();
+                $centralPagesQuery = $cbhDb->table('pages')
+                    ->where('website_id', $website->id);
+
+                if (Schema::connection('codebasehub')->hasColumn('pages', 'deleted_at')) {
+                    $deletedSlugs = (clone $centralPagesQuery)->whereNotNull('deleted_at')->pluck('slug');
+                    if ($deletedSlugs->isNotEmpty()) {
+                        Page::whereIn('slug', $deletedSlugs)->delete();
+                    }
+                    $centralPagesQuery->whereNull('deleted_at');
+                }
+
+                $centralPages = $centralPagesQuery->get();
 
                 foreach ($centralPages as $cp) {
+                    // Restore local record if previously soft-deleted
+                    $localPage = Page::withTrashed()->where('slug', $cp->slug)->first();
+                    if ($localPage && $localPage->trashed()) {
+                        $localPage->restore();
+                    }
                     $sections = $cbhDb->table('page_sections')
                         ->where('page_id', $cp->id)
                         ->get()

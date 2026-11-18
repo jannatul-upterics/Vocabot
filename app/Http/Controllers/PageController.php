@@ -9,6 +9,7 @@ use App\Services\TenantResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,12 +24,63 @@ class PageController extends Controller
     {
         $isHome = $slug === null || $slug === '' || $slug === 'home';
 
+        // Check if the requested page is soft-deleted in central CodeBaseHub or local tenant DB
+        $isDeleted = false;
+        try {
+            $websiteId = app(TenantResolver::class)->getWebsiteId();
+            $deletedQuery = DB::connection('codebasehub')->table('pages')
+                ->where('website_id', $websiteId);
+
+            if ($isHome) {
+                $deletedQuery->where(function ($q) {
+                    $q->where('is_homepage', 1)->orWhere('slug', 'home');
+                });
+            } else {
+                $deletedQuery->where('slug', $slug);
+            }
+
+            if (Schema::connection('codebasehub')->hasColumn('pages', 'deleted_at')) {
+                $isDeleted = (clone $deletedQuery)->whereNotNull('deleted_at')->exists();
+            }
+        } catch (Throwable) {
+            try {
+                $localDeletedQuery = Page::onlyTrashed();
+                if ($isHome) {
+                    $isDeleted = $localDeletedQuery->where(function ($q) {
+                        $q->where('is_homepage', true)->orWhere('slug', 'home');
+                    })->exists();
+                } else {
+                    $isDeleted = $localDeletedQuery->where('slug', $slug)->exists();
+                }
+            } catch (Throwable) {
+                $isDeleted = false;
+            }
+        }
+
+        // Immediately return 404 for deleted pages without displaying cached or static fallback
+        if ($isDeleted) {
+            abort(404, 'Page not found');
+        }
+
         // 1. Primary: Retrieve dynamically from central CodeBaseHub database (single source of truth)
         $page = $this->resolveFromCodeBaseHub($isHome, $slug);
 
         // 2. Fallback: Check local database only if CodeBaseHub is unavailable (e.g. offline testing)
         if (! $page) {
             try {
+                $localDeletedQuery = Page::onlyTrashed();
+                if ($isHome) {
+                    $isLocalDeleted = $localDeletedQuery->where(function ($q) {
+                        $q->where('is_homepage', true)->orWhere('slug', 'home');
+                    })->exists();
+                } else {
+                    $isLocalDeleted = $localDeletedQuery->where('slug', $slug)->exists();
+                }
+
+                if ($isLocalDeleted) {
+                    abort(404, 'Page not found');
+                }
+
                 $query = Page::query()->with(['sections', 'metadata']);
                 if ($isHome) {
                     $page = $query->where(function ($q) {
@@ -180,13 +232,17 @@ class PageController extends Controller
             $query = DB::connection('codebasehub')->table('pages')
                 ->where('website_id', $websiteId);
 
+            if (Schema::connection('codebasehub')->hasColumn('pages', 'deleted_at')) {
+                $query->whereNull('deleted_at');
+            }
+
             if ($isHome) {
                 $record = $query->where(function ($q) {
                     $q->where('is_homepage', 1)->orWhere('slug', 'home');
                 })
-                ->orderByDesc('is_homepage')
-                ->orderBy('sort_order')
-                ->first();
+                    ->orderByDesc('is_homepage')
+                    ->orderBy('sort_order')
+                    ->first();
             } else {
                 $record = $query->where('slug', $slug)->first();
             }

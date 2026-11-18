@@ -79,6 +79,7 @@ class TwoWayPageSyncTest extends TestCase
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_indexable')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::connection('codebasehub')->create('page_sections', function ($table) {
@@ -272,8 +273,9 @@ class TwoWayPageSyncTest extends TestCase
         $response = $this->deleteJson('/api/pages/obsolete');
         $response->assertStatus(200);
 
-        // Verify removed from CodeBaseHub
-        $this->assertFalse(DB::connection('codebasehub')->table('pages')->where('slug', 'obsolete')->exists());
+        // Verify soft-deleted from CodeBaseHub (not active)
+        $this->assertFalse(DB::connection('codebasehub')->table('pages')->where('slug', 'obsolete')->whereNull('deleted_at')->exists());
+        $this->assertTrue(DB::connection('codebasehub')->table('pages')->where('slug', 'obsolete')->whereNotNull('deleted_at')->exists());
     }
 
     /**
@@ -307,5 +309,45 @@ class TwoWayPageSyncTest extends TestCase
 
         // Verify no infinite loop occurred
         $this->assertFalse(PageSyncService::isSyncing());
+    }
+
+    /**
+     * Test 8: Soft-deleted page returns 404 on frontend and cannot fallback to static/cached content.
+     */
+    public function test_soft_deleted_page_returns_404_on_frontend_and_restores(): void
+    {
+        $websiteId = DB::connection('codebasehub')->table('websites')->first()->id;
+
+        $pageId = DB::connection('codebasehub')->table('pages')->insertGetId([
+            'website_id' => $websiteId,
+            'title' => 'Custom Landing',
+            'slug' => 'custom-landing',
+            'page_type' => 'standard',
+            'content' => 'Dynamic custom landing page content.',
+            'status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'deleted_at' => null,
+        ]);
+
+        // 1. Page is active: returns 200
+        $response = $this->get('/custom-landing');
+        $response->assertStatus(200);
+
+        // 2. Page is soft-deleted in CodeBaseHub: returns 404 immediately
+        DB::connection('codebasehub')->table('pages')->where('id', $pageId)->update([
+            'deleted_at' => now(),
+        ]);
+
+        $deletedResponse = $this->get('/custom-landing');
+        $deletedResponse->assertStatus(404);
+
+        // 3. Page is restored in CodeBaseHub: becomes accessible again without recreation
+        DB::connection('codebasehub')->table('pages')->where('id', $pageId)->update([
+            'deleted_at' => null,
+        ]);
+
+        $restoredResponse = $this->get('/custom-landing');
+        $restoredResponse->assertStatus(200);
     }
 }
