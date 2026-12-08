@@ -2,7 +2,11 @@
 
 use Composer\Autoload\ClassLoader;
 
-$loader = require __DIR__.'/../../vendor/autoload.php';
+$autoloadPath = file_exists(__DIR__.'/../vendor/autoload.php')
+    ? __DIR__.'/../vendor/autoload.php'
+    : __DIR__.'/../../vendor/autoload.php';
+
+$loader = require $autoloadPath;
 
 if ($loader instanceof ClassLoader) {
     $appDir = dirname(__DIR__).'/app';

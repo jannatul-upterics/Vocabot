@@ -9,7 +9,7 @@ class PageObserver
 {
     public function created(Page $page): void
     {
-        if (PageSyncService::isSyncing()) {
+        if (PageSyncService::isSyncing() || ($page->source === 'codebasehub' && (int) $page->central_website_id > 0)) {
             return;
         }
 
@@ -18,7 +18,7 @@ class PageObserver
 
     public function updated(Page $page): void
     {
-        if (PageSyncService::isSyncing()) {
+        if (PageSyncService::isSyncing() || ($page->source === 'codebasehub' && (int) $page->central_website_id > 0)) {
             return;
         }
 
@@ -27,7 +27,7 @@ class PageObserver
 
     public function deleted(Page $page): void
     {
-        if (PageSyncService::isSyncing()) {
+        if (PageSyncService::isSyncing() || ($page->source === 'codebasehub' && (int) $page->central_website_id > 0)) {
             return;
         }
 

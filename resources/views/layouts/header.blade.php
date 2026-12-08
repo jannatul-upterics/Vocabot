@@ -1,18 +1,22 @@
+@php
+  $logoUrl = $cbhAppearance['logo_url'] ?? (asset('images/logo2.webp').'?v='.filemtime(public_path('images/logo2.webp')));
+  $siteName = $cbhSiteContext['name'] ?? 'Vocabot';
+@endphp
 <!-- ================= NAVBAR ================= -->
 <header class="navbar" id="navbar">
   <div class="container nav-inner">
-    @php
-      $logoPath = $themeSettings['logo'] ?? 'images/logo2.webp';
-      $logoUrl = str_starts_with($logoPath, 'http') ? $logoPath : asset($logoPath);
-    @endphp
-    <a class="brand logo" href="{{ url('/') }}" aria-label="Vocabot home">
+    <a class="brand logo" href="{{ url('/') }}" aria-label="{{ $siteName }} home">
       <img src="{{ $logoUrl }}"
-           alt="Vocabot AI Voice Receptionist Logo"
+           alt="{{ $siteName }} AI Voice Receptionist Logo"
            width="36"
            height="36"
            style="object-fit: contain; max-height: 36px; width: auto;"
            onerror="this.onerror=null; this.src='{{ asset('images/logo2.webp') }}';">
-      <span><b>Voca</b>bot</span>
+      @if(strtolower($siteName) === 'vocabot')
+        <span><b>Voca</b>bot</span>
+      @else
+        <span>{{ $siteName }}</span>
+      @endif
     </a>
 
     <nav class="desktop-nav" aria-label="Main navigation">
@@ -46,4 +50,3 @@
     <a href="{{ Request::is('/') ? '#contact' : url('/contact') }}" class="mobile-demo">Book a Demo</a>
   </div>
 </header>
-

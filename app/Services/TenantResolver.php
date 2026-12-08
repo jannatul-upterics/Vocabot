@@ -19,12 +19,20 @@ class TenantResolver
             return $this->cachedWebsiteId;
         }
 
-        // 1. Explicit environment configuration
-        $envId = env('CODEBASEHUB_WEBSITE_ID', env('TENANT_WEBSITE_ID'));
-        if (! empty($envId) && is_numeric($envId)) {
-            $this->cachedWebsiteId = (int) $envId;
+        // 1. Explicit configuration or environment
+        $envId = config('codebasehub.website_id') ?: env('CODEBASEHUB_WEBSITE_ID', env('TENANT_WEBSITE_ID'));
+        if (! empty($envId) && is_numeric($envId) && (int) $envId > 0) {
+            try {
+                if (DB::connection('codebasehub')->table('websites')->where('id', (int) $envId)->exists()) {
+                    $this->cachedWebsiteId = (int) $envId;
 
-            return $this->cachedWebsiteId;
+                    return $this->cachedWebsiteId;
+                }
+            } catch (Throwable) {
+                $this->cachedWebsiteId = (int) $envId;
+
+                return $this->cachedWebsiteId;
+            }
         }
 
         // 2. Resolve via CodeBaseHub database matching domain/host or website name

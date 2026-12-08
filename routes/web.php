@@ -1,9 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CodeBaseHubController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
-use App\Models\Page;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Homepage (dynamically loaded from database)
-Route::get('/', [PageController::class, 'renderPage'])->name('home');
+// Homepage (dynamically loaded from CodeBaseHub synced pages or static Vocabot homepage)
+Route::get('/', [PageController::class, 'homepage'])->name('home');
 
 // Permanent Redirects
 Route::permanentRedirect('/vocabot', '/');
@@ -21,20 +20,26 @@ Route::permanentRedirect('/sectors', '/solutions');
 Route::permanentRedirect('/policies', '/policy');
 Route::permanentRedirect('/privacy-policy', '/policy');
 
-// Contact Form submission
+// Contact Page & Form Submission (reserved Vocabot application routes)
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
-// Contact Page (dynamically loaded from CodeBaseHub)
-Route::get('/contact', function (Request $request) {
-    return app(PageController::class)->renderPage($request, 'contact');
-})->name('contact');
+/*
+|--------------------------------------------------------------------------
+| Admin CodeBaseHub Integration Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->prefix('admin/codebasehub')->name('admin.codebasehub.')->group(function (): void {
+    Route::get('/', [CodeBaseHubController::class, 'index'])->name('index');
+    Route::post('/sync', [CodeBaseHubController::class, 'sync'])->name('sync');
+});
 
 /*
 |--------------------------------------------------------------------------
 | Vocabot Page Management & Two-Way Sync API Routes
 |--------------------------------------------------------------------------
 */
-Route::prefix('api')->group(function () {
+Route::prefix('api')->group(function (): void {
     Route::get('/pages', [PageController::class, 'apiIndex'])->name('api.pages.index');
     Route::post('/pages', [PageController::class, 'apiStore'])->name('api.pages.store');
     Route::get('/pages/{idOrSlug}', [PageController::class, 'apiShow'])->name('api.pages.show');
@@ -71,9 +76,9 @@ Route::get('/storage/{path}', function (string $path) {
 
 /*
 |--------------------------------------------------------------------------
-| Dynamic Pages Catch-all (Serves existing static & newly created dynamic pages)
+| Dynamic Pages Catch-all (Serves synced CodeBaseHub & static Vocabot pages)
 |--------------------------------------------------------------------------
 */
-Route::get('/{slug}', [PageController::class, 'renderPage'])
-    ->where('slug', '[a-zA-Z0-9_\-]+')
-    ->name('page.show');
+Route::get('/{slug}', [PageController::class, 'show'])
+    ->where('slug', '[A-Za-z0-9\-_]+')
+    ->name('pages.show');

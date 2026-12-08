@@ -1,25 +1,33 @@
+@php
+  $logoUrl = $cbhAppearance['logo_url'] ?? (asset('images/logo2.webp').'?v='.filemtime(public_path('images/logo2.webp')));
+  $siteName = $cbhSiteContext['name'] ?? 'Vocabot';
+  $socials = is_array($cbhSiteContext['social_links'] ?? null) ? $cbhSiteContext['social_links'] : [];
+  $linkedinUrl = ! empty($socials['linkedin']) ? $socials['linkedin'] : url('/contact');
+  $instagramUrl = ! empty($socials['instagram']) ? $socials['instagram'] : url('/contact');
+  $facebookUrl = ! empty($socials['facebook']) ? $socials['facebook'] : url('/contact');
+@endphp
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      @php
-        $logoPath = $themeSettings['logo'] ?? 'images/logo2.webp';
-        $logoUrl = str_starts_with($logoPath, 'http') ? $logoPath : asset($logoPath);
-      @endphp
       <a class="brand logo" href="{{ url('/') }}">
         <img src="{{ $logoUrl }}"
-             alt="Vocabot AI Voice Receptionist Logo"
+             alt="{{ $siteName }} AI Voice Receptionist Logo"
              width="36"
              height="36"
              style="object-fit: contain; max-height: 36px; width: auto;"
              onerror="this.onerror=null; this.src='{{ asset('images/logo2.webp') }}';">
-        <span><b>Voca</b>bot</span>
+        @if(strtolower($siteName) === 'vocabot')
+          <span><b>Voca</b>bot</span>
+        @else
+          <span>{{ $siteName }}</span>
+        @endif
       </a>
-      <p>24/7 AI voice receptionist that answers customer calls, manages reservations, and turns conversations into completed workflows.</p>
+      <p>{{ $cbhSiteContext['description'] ?? '24/7 AI voice receptionist that answers customer calls, manages reservations, and turns conversations into completed workflows.' }}</p>
       <div class="socials">
-        <a href="{{ url('/contact') }}" aria-label="Contact Vocabot on LinkedIn"><i class="ri-linkedin-fill"></i></a>
-        <a href="{{ url('/contact') }}" aria-label="Contact Vocabot on Instagram"><i class="ri-instagram-line"></i></a>
-        <a href="{{ url('/contact') }}" aria-label="Contact Vocabot on Facebook"><i class="ri-facebook-fill"></i></a>
+        <a href="{{ $linkedinUrl }}" aria-label="Contact {{ $siteName }} on LinkedIn"><i class="ri-linkedin-fill"></i></a>
+        <a href="{{ $instagramUrl }}" aria-label="Contact {{ $siteName }} on Instagram"><i class="ri-instagram-line"></i></a>
+        <a href="{{ $facebookUrl }}" aria-label="Contact {{ $siteName }} on Facebook"><i class="ri-facebook-fill"></i></a>
       </div>
     </div>
 
@@ -57,7 +65,7 @@
   </div>
 
   <div class="container footer-bottom">
-    <span>&copy; <span id="year">{{ date('Y') }}</span> Vocabot. All rights reserved.</span>
+    <span>&copy; <span id="year">{{ date('Y') }}</span> {{ $siteName }}. All rights reserved.</span>
     <span>AI voice automation for modern businesses.</span>
   </div>
 </footer>

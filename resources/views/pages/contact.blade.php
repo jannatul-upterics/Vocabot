@@ -62,6 +62,10 @@
                     shortly.
                 </p>
 
+                @php
+                    $contactEmail = $cbhSiteContext['contact_email'] ?? 'hello@vocabot.ai';
+                    $businessHours = $cbhSiteContext['business_hours'] ?? 'Monday – Friday<br>9:00 AM – 6:00 PM';
+                @endphp
                 <!-- Email -->
                 <div class="info-item">
                     <div class="info-icon">
@@ -69,7 +73,7 @@
                     </div>
                     <div>
                         <span>Email</span>
-                        <a href="mailto:hello@vocabot.ai">hello@vocabot.ai</a>
+                        <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
                     </div>
                 </div>
 

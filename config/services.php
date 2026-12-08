@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'codebasehub' => [
+        'api_url' => env('CODEBASEHUB_BASE_URL', env('CODEBASEHUB_API_URL', '')),
+        'api_domain' => env('CODEBASEHUB_WEBSITE_DOMAIN', 'vocabot.ai'),
+        'timeout' => (int) env('CODEBASEHUB_SYNC_TIMEOUT', env('CODEBASEHUB_API_TIMEOUT', 30)),
+    ],
+
 ];

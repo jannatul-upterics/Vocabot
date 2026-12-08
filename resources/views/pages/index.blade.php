@@ -565,9 +565,13 @@
           <h2>Let's build your <span class="gradient-text">AI voice workflow.</span></h2>
           <p>Tell us about your business and the calls you want to automate. We'll show you where Vocabot can fit into your workflow.</p>
 
+          @php
+            $homeContactEmail = $cbhSiteContext['contact_email'] ?? 'hello@vocabot.ai';
+            $homeBusinessHours = $cbhSiteContext['business_hours'] ?? 'Mon – Fri, 9:00 AM – 6:00 PM';
+          @endphp
           <div class="contact-details">
-            <a href="mailto:hello@vocabot.ai"><i class="ri-mail-fill"></i> hello@vocabot.ai</a>
-            <span class="contact-schedule"><i class="ri-time-line"></i> Mon – Fri, 9:00 AM – 6:00 PM</span>
+            <a href="mailto:{{ $homeContactEmail }}"><i class="ri-mail-fill"></i> {{ $homeContactEmail }}</a>
+            <span class="contact-schedule"><i class="ri-time-line"></i> {{ $homeBusinessHours }}</span>
           </div>
         </div>
 
